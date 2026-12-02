@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>HIT MACHAR - Bed Wala</title>
+<style>
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{margin:0; background:#0a0a0a; font-family:Arial, sans-serif; overflow:hidden; display:flex; justify-content:center}
+  #wrap{width:min(100%,420px); height:100dvh; background:#ffe818; border:4px solid #000; position:relative; overflow:hidden; display:flex; flex-direction:column}
+  #topBar{display:flex; justify-content:space-between; align-items:center; background:#ff0055; color:#fff; padding:10px 12px; border-bottom:4px solid #000; font-weight:900}
+  #topBar button{background:#fff; border:3px solid #000; font-weight:900; padding:6px 10px; cursor:pointer}
+  #game{flex:1; background:#e0f7ff; position:relative; touch-action:none; overflow:hidden}
+  #bedArea{position:absolute; bottom:0; left:0; right:0; height:250px; background:#fff; border-top:4px solid #000; display:flex; align-items:center; justify-content:center; z-index:2; overflow:hidden}
+  #bedImg{width:100%; height:100%; object-fit:contain; background:#fff; display:block}
+  #noImg{position:absolute; text-align:center; font-weight:900; color:#000; padding:20px; z-index:1}
+  #sleepText{position:absolute; top:6px; left:50%; transform:translateX(-50%); background:#000; color:#fff; font-size:11px; font-weight:900; padding:4px 10px; border-radius:20px; white-space:nowrap; z-index:6}
+  #zzz{position:absolute; top:30px; left:48%; font-size:24px; font-weight:900; color:#ff0055; z-index:6; animation:zzzFloat 1.5s ease-in-out infinite}
+  @keyframes zzzFloat{0%{transform:translateY(0) scale(0.8); opacity:0} 30%{opacity:1} 100%{transform:translateY(-18px) scale(1.2); opacity:0}}
+  .machar{position:absolute; font-size:34px; z-index:3}
+  #laser{position:absolute; height:0; border-top:5px dotted #ff0055; transform-origin:0 50%; display:none; z-index:10; animation:laserBlink 0.22s steps(2) infinite; filter:drop-shadow(0 0 6px #ff0055)}
+  @keyframes laserBlink{0%{opacity:1} 50%{opacity:0.2} 100%{opacity:1}}
+  #handDot{position:absolute; width:16px; height:16px; background:#ffe818; border:3px solid #000; border-radius:50%; display:none; z-index:11; transform:translate(-50%,-50%); box-shadow:0 0 12px #ffe818}
+  #aimDot{position:absolute; width:38px; height:38px; border:3px dotted red; border-radius:50%; display:none; z-index:11; transform:translate(-50%,-50%); animation:spinDot 1s linear infinite}
+  @keyframes spinDot{to{transform:translate(-50%,-50%) rotate(360deg)}}
+  #aimDot::after{content:''; position:absolute; left:50%; top:50%; width:8px; height:8px; background:red; border-radius:50%; transform:translate(-50%,-50%)}
+  #scorePop{position:absolute; left:50%; top:40%; transform:translate(-50%,-50%); font-size:32px; font-weight:900; color:#ff0055; display:none; z-index:12; text-shadow:2px 2px 0 #000}
+  #mafiBox{position:absolute; inset:0; background:rgba(0,0,0,.8); display:none; place-items:center; z-index:20; padding:20px}
+  #mafiCard{background:#fff; border:5px solid #000; padding:20px; text-align:center; box-shadow:8px 8px 0 #00c3ff; width:100%; max-width:320px}
+  .mBtn{width:100%; padding:12px; font-weight:900; font-size:16px; border:3px solid #000; margin-bottom:10px; cursor:pointer}
+  #startScreen{position:absolute; inset:0; background:#ffe818; z-index:30; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; text-align:center}
+  #startScreen h1{font-size:44px; margin:0; line-height:1; text-shadow:4px 4px 0 #ff0055}
+  #playBtn{background:#00c3ff; border:4px solid #000; padding:16px 30px; font-size:22px; font-weight:900; box-shadow:6px 6px 0 #000; cursor:pointer}
+  #controls{display:flex; gap:6px; padding:8px; background:#fff; border-top:4px solid #000}
+  #controls button{flex:1; padding:10px 4px; font-weight:900; border:3px solid #000; background:#fff; cursor:pointer; font-size:13px}
+  #imgPicker{display:none}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="topBar">
+    <span>🦟 HIT MACHAR</span>
+    <span>KILLS: <span id="kills">0</span></span>
+    <button onclick="toggleSound()" id="soundBtn">🔊 SOUND</button>
+  </div>
+  <div id="game">
+    <div id="laser"></div>
+    <div id="handDot"></div>
+    <div id="aimDot"></div>
+    <div id="scorePop"></div>
+    <div id="bedArea">
+      <div id="sleepText">😴 SO RAHA HAI - MACHAR KO BHAGAO!</div>
+      <div id="zzz">Z z z</div>
+      <div id="noImg">👇 Neeche se IMAGE LAGAO dabao<br>Phir Gallery se wali photo chuno</div>
+      <img id="bedImg" src="" alt="" style="display:none">
+    </div>
+    <div id="mafiBox">
+      <div id="mafiCard">
+        <div style="font-size:60px">🦟🙏</div>
+        <h2>MAFI MANGTA HAI!</h2>
+        <p>Maaf kar do bhaiya, ab nahi katunga!</p>
+        <button class="mBtn" style="background:#00c3ff" onclick="mafiChoice(true)">MAAF KIA 😇</button>
+        <button class="mBtn" style="background:#ff0055; color:#fff" onclick="mafiChoice(false)">ABHI MAROGA! 💥</button>
+      </div>
+    </div>
+    <div id="startScreen">
+      <div style="font-size:80px">🛏️🦟</div>
+      <h1>HIT<br>MACHAR</h1>
+      <p>Pehle neeche se IMAGE LAGAO dabake<br>apni photo lagao, phir PLAY karo!</p>
+      <button id="playBtn" onclick="startGame()">▶️ PLAY KARO</button>
+    </div>
+  </div>
+  <div id="controls">
+    <button onclick="document.getElementById('imgPicker').click()">📷 IMAGE LAGAO</button>
+    <button onclick="toggleVoice()" id="btnVoice">🎙️ VOICE</button>
+    <button onclick="resetGame()">🔄 RESET</button>
+  </div>
+  <input type="file" id="imgPicker" accept="image/*" onchange="loadImage(event)">
+</div>
+<script>
+let kills = parseInt(localStorage.getItem('hm_kills')||'0');
+let machars=[], gameOn=false, aiming=false, aimX=0, aimY=0, soundOn=true, voiceOn=true;
+let gameEl=document.getElementById('game');
+document.getElementById('kills').textContent=kills;
+
+// Pehle se save ki hui photo wapas lao
+let savedImg = localStorage.getItem('hm_bed_img');
+if(savedImg){
+  let img = document.getElementById('bedImg');
+  img.src = savedImg; img.style.display='block';
+  document.getElementById('noImg').style.display='none';
+}
+// Gallery se photo lagane wala function - Isse image 100% aayegi
+function loadImage(e){
+  let file = e.target.files[0];
+  if(!file) return;
+  let reader = new FileReader();
+  reader.onload = function(){
+    let img = document.getElementById('bedImg');
+    img.src = reader.result; img.style.display='block';
+    document.getElementById('noImg').style.display='none';
+    try{ localStorage.setItem('hm_bed_img', reader.result); }catch(err){}
+    speak("Photo lag gayi, ab khel shuru karo!");
+  };
+  reader.readAsDataURL(file);
+}
+function speak(t){ if(!voiceOn) return; try{ speechSynthesis.cancel(); let u=new SpeechSynthesisUtterance(t); u.lang='hi-IN'; u.rate=1.1; speechSynthesis.speak(u);}catch(e){} }
+function beep(f=800,d=0.15){ if(!soundOn) return; try{ let c=new (window.AudioContext||window.webkitAudioContext)(); let o=c.createOscillator(),g=c.createGain(); o.connect(g); g.connect(c.destination); o.frequency.value=f; o.type='square'; g.gain.setValueAtTime(0.2,c.currentTime); g.gain.exponentialRampToValueAtTime(0.01,c.currentTime+d); o.start(); o.stop(c.currentTime+d);}catch(e){} }
+function toggleSound(){ soundOn=!soundOn; document.getElementById('soundBtn').textContent=soundOn?'🔊 SOUND':'🔇 MUTE'; }
+function toggleVoice(){ voiceOn=!voiceOn; document.getElementById('btnVoice').textContent=voiceOn?'🎙️ VOICE':'🔇 MUTE'; }
+function resetGame(){ kills=0; localStorage.setItem('hm_kills','0'); document.getElementById('kills').textContent='0'; machars.forEach(m=>m.el.remove()); machars=[]; }
+function startGame(){ document.getElementById('startScreen').style.display='none'; gameOn=true; speak("Macharon ko bhagao, haath se laser chalao!"); spawnLoop(); }
+function spawnLoop(){ if(!gameOn) return; if(machars.length<5){ let el=document.createElement('div'); el.className='machar'; el.textContent='🦟'; el.style.left='-40px'; let y=40+Math.random()*(gameEl.clientHeight-320); gameEl.appendChild(el); let fromLeft=Math.random()>0.3; machars.push({el, x:fromLeft?-40:gameEl.clientWidth+40, y, baseY:y, speed:1.2+Math.random()*1.8, dir:fromLeft?1:-1, t:Math.random()*100}); } setTimeout(spawnLoop,800); }
+function update(){ if(gameOn){ machars.forEach((m,i)=>{ m.t+=0.08; m.x+=m.speed*m.dir; m.y=m.baseY+Math.sin(m.t)*35; m.el.style.transform=`translate(${m.x}px, ${m.y}px)`; if(m.x<-60||m.x>gameEl.clientWidth+60){ m.el.remove(); machars.splice(i,1);} }); } requestAnimationFrame(update); } update();
+function getPos(e){ let r=gameEl.getBoundingClientRect(); let t=e.touches?e.touches[0]:e; return {x:t.clientX-r.left, y:t.clientY-r.top}; }
+gameEl.addEventListener('touchstart',e=>{ if(!gameOn) return; e.preventDefault(); let p=getPos(e); aiming=true; aimX=p.x; aimY=p.y; showLaser(); },{passive:false});
+gameEl.addEventListener('touchmove',e=>{ if(!aiming) return; e.preventDefault(); let p=getPos(e); aimX=p.x; aimY=p.y; showLaser(); },{passive:false});
+gameEl.addEventListener('touchend',()=>{ if(aiming) fire(); aiming=false; hideLaser(); });
+gameEl.addEventListener('mousedown',e=>{ if(!gameOn) return; aiming=true; let p=getPos(e); aimX=p.x; aimY=p.y; showLaser(); });
+gameEl.addEventListener('mousemove',e=>{ if(!aiming) return; let p=getPos(e); aimX=p.x; aimY=p.y; showLaser(); });
+gameEl.addEventListener('mouseup',()=>{ if(aiming) fire(); aiming=false; hideLaser(); });
+function getHandPos(){ let handX = gameEl.clientWidth * 0.52; let handY = gameEl.clientHeight - 115; return {x: handX, y: handY}; }
+function showLaser(){
+  let laser=document.getElementById('laser'), dot=document.getElementById('aimDot'), handDot=document.getElementById('handDot');
+  let hand = getHandPos();
+  let dx=aimX-hand.x, dy=aimY-hand.y, len=Math.sqrt(dx*dx+dy*dy), ang=Math.atan2(dy,dx)*180/Math.PI;
+  laser.style.display='block'; laser.style.width=len+'px'; laser.style.left=hand.x+'px'; laser.style.top=hand.y+'px'; laser.style.transform=`rotate(${ang}deg)`;
+  handDot.style.display='block'; handDot.style.left=hand.x+'px'; handDot.style.top=hand.y+'px';
+  dot.style.display='block'; dot.style.left=aimX+'px'; dot.style.top=aimY+'px';
+}
+function hideLaser(){ document.getElementById('laser').style.display='none'; document.getElementById('aimDot').style.display='none'; document.getElementById('handDot').style.display='none'; }
+function fire(){
+  beep(900,0.2); let hit=-1;
+  machars.forEach((m,i)=>{ let d=Math.sqrt((m.x+17-aimX)**2+(m.y+17-aimY)**2); if(d<45) hit=i; });
+  if(hit!==-1){
+    let m=machars[hit]; let pop=document.getElementById('scorePop'); pop.textContent='💥 DHISHUM!'; pop.style.display='block'; pop.style.left=m.x+'px'; pop.style.top=m.y+'px'; setTimeout(()=>pop.style.display='none',600);
+    m.el.textContent='💥'; setTimeout(()=>m.el.remove(),200); machars.splice(hit,1);
+    kills++; localStorage.setItem('hm_kills',kills); document.getElementById('kills').textContent=kills; beep(200,0.3);
+    speak(["Gaya machar!","Ek aur gaya!","Perfect nishana!"][Math.floor(Math.random()*3)]);
+    if(kills%15===0) setTimeout(showMafi,400);
+  } else { speak("Miss ho gaya!"); }
+}
+function showMafi(){ gameOn=false; document.getElementById('mafiBox').style.display='grid'; speak("Maaf kar do bhaiya!"); }
+function mafiChoice(f){ document.getElementById('mafiBox').style.display='none'; gameOn=true; speak(f?"Shukriya bhaiya":"Abhi maroga, koi maafi nahi!"); spawnLoop(); }
+</script>
+</body>
+</html>
